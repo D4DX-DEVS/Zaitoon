@@ -26,6 +26,7 @@ import {
   ClockIcon,
   PaintBrushIcon,
   IdentificationIcon,
+  ChatBubbleBottomCenterTextIcon,
   HeartIcon
 } from '@heroicons/react/24/outline'
 import logo from '../assets/logo.png'
@@ -54,6 +55,7 @@ const menuGroups = [
     items: [
       { label: 'Kids Submissions', path: '/kids-submissions', icon: UserGroupIcon },
       { label: 'Notices', path: '/notices', icon: MegaphoneIcon },
+      { label: 'Daily Quotes', path: '/daily-quotes', icon: ChatBubbleBottomCenterTextIcon },
       { label: 'Puzzles', path: '/puzzles', icon: PuzzlePieceIcon },
       { label: 'Story Puzzle', path: '/story-puzzle', icon: BookOpenIcon },
       { label: 'Coloring', path: '/coloring', icon: PaintBrushIcon },

@@ -27,6 +27,7 @@ import Gallery from './pages/gallery'
 import Analytics from './pages/analytics'
 import HomeBanner from './pages/homeBanner'
 import Notices from './pages/notices'
+import DailyQuotes from './pages/dailyQuotes'
 import StoryLikes from './pages/storyLikes'
 import Subscriptions from './pages/subscriptions'
 import Membership from './pages/membership'
@@ -224,6 +225,14 @@ function App() {
           element={
             isAuthenticated ? 
             <Notices /> : 
+            <Navigate to="/login" replace />
+          } 
+        />
+        <Route 
+          path="/daily-quotes" 
+          element={
+            isAuthenticated ? 
+            <DailyQuotes /> : 
             <Navigate to="/login" replace />
           } 
         />
