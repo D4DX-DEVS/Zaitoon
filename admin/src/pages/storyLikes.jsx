@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import Sidebar from '../components/Sidebar'
 import { SkeletonTable } from '../components/Skeleton'
-import { FiHeart, FiRefreshCw } from 'react-icons/fi'
+import { FiThumbsUp, FiRefreshCw } from 'react-icons/fi'
 
 const TYPE_LABELS = {
   single_story: { label: 'Single Story', className: 'bg-purple-500/15 text-purple-300' },
@@ -92,7 +92,7 @@ function StoryLikes() {
             <SkeletonTable rows={8} cols={4} />
           ) : items.length === 0 ? (
             <div className="text-center py-16 text-gray-500">
-              <FiHeart className="w-10 h-10 mx-auto mb-3" />
+              <FiThumbsUp className="w-10 h-10 mx-auto mb-3" />
               <p>No story has been liked yet.</p>
             </div>
           ) : (
@@ -119,7 +119,7 @@ function StoryLikes() {
                         </td>
                         <td className="px-4 py-3 text-right">
                           <span className="inline-flex items-center gap-1 text-pink-400 font-semibold">
-                            <FiHeart className="w-3.5 h-3.5" />
+                            <FiThumbsUp className="w-3.5 h-3.5" />
                             {item.likes}
                           </span>
                         </td>
