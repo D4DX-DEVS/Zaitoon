@@ -28,6 +28,7 @@ import Analytics from './pages/analytics'
 import HomeBanner from './pages/homeBanner'
 import Notices from './pages/notices'
 import DailyQuotes from './pages/dailyQuotes'
+import AudioStories from './pages/audioStories'
 import StoryLikes from './pages/storyLikes'
 import Subscriptions from './pages/subscriptions'
 import Membership from './pages/membership'
@@ -235,6 +236,10 @@ function App() {
             <DailyQuotes /> : 
             <Navigate to="/login" replace />
           } 
+        />
+        <Route
+          path="/audio-stories"
+          element={isAuthenticated ? <AudioStories /> : <Navigate to="/login" replace />}
         />
         <Route
           path="/story-likes"

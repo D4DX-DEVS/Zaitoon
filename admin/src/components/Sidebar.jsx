@@ -27,6 +27,7 @@ import {
   PaintBrushIcon,
   IdentificationIcon,
   ChatBubbleBottomCenterTextIcon,
+  SpeakerWaveIcon,
   HandThumbUpIcon
 } from '@heroicons/react/24/outline'
 import logo from '../assets/logo.png'
@@ -45,6 +46,7 @@ const menuGroups = [
     items: [
       { label: 'Stories', path: '/stories', icon: BookOpenIcon },
       { label: 'Single Stories', path: '/single-stories', icon: DocumentTextIcon },
+      { label: 'Audio Stories', path: '/audio-stories', icon: SpeakerWaveIcon },
       { label: 'Videos', path: '/videos', icon: VideoCameraIcon },
       { label: 'Bright Box', path: '/bright-box', icon: SparklesIcon },
     ]
