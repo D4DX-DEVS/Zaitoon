@@ -25,7 +25,8 @@ import {
   MegaphoneIcon,
   ClockIcon,
   PaintBrushIcon,
-  IdentificationIcon
+  IdentificationIcon,
+  HeartIcon
 } from '@heroicons/react/24/outline'
 import logo from '../assets/logo.png'
 import dxLogo from '../assets/dxLogoWhite.png'
@@ -89,6 +90,7 @@ const menuGroups = [
      
       { label: 'Scheduled Uploads', path: '/scheduled', icon: ClockIcon },
       { label: 'Analytics', path: '/analytics', icon: ChartBarIcon },
+      { label: 'Story Likes', path: '/story-likes', icon: HeartIcon },
       { label: 'Growth & Activity', path: '/activity', icon: ChartBarIcon },
     ]
   },

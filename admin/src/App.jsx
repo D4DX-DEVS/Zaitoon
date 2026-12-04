@@ -27,6 +27,7 @@ import Gallery from './pages/gallery'
 import Analytics from './pages/analytics'
 import HomeBanner from './pages/homeBanner'
 import Notices from './pages/notices'
+import StoryLikes from './pages/storyLikes'
 import Subscriptions from './pages/subscriptions'
 import Membership from './pages/membership'
 import Settings from './pages/settings'
@@ -225,6 +226,10 @@ function App() {
             <Notices /> : 
             <Navigate to="/login" replace />
           } 
+        />
+        <Route
+          path="/story-likes"
+          element={isAuthenticated ? <StoryLikes /> : <Navigate to="/login" replace />}
         />
         <Route 
           path="/analytics" 
