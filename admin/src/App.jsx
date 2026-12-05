@@ -30,6 +30,7 @@ import Notices from './pages/notices'
 import DailyQuotes from './pages/dailyQuotes'
 import AudioStories from './pages/audioStories'
 import StoryLikes from './pages/storyLikes'
+import StoryReads from './pages/storyReads'
 import Subscriptions from './pages/subscriptions'
 import Membership from './pages/membership'
 import Settings from './pages/settings'
@@ -244,6 +245,10 @@ function App() {
         <Route
           path="/story-likes"
           element={isAuthenticated ? <StoryLikes /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/story-reads"
+          element={isAuthenticated ? <StoryReads /> : <Navigate to="/login" replace />}
         />
         <Route 
           path="/analytics" 

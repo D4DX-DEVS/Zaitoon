@@ -28,7 +28,8 @@ import {
   IdentificationIcon,
   ChatBubbleBottomCenterTextIcon,
   SpeakerWaveIcon,
-  HandThumbUpIcon
+  HandThumbUpIcon,
+  EyeIcon
 } from '@heroicons/react/24/outline'
 import logo from '../assets/logo.png'
 import dxLogo from '../assets/dxLogoWhite.png'
@@ -95,6 +96,7 @@ const menuGroups = [
       { label: 'Scheduled Uploads', path: '/scheduled', icon: ClockIcon },
       { label: 'Analytics', path: '/analytics', icon: ChartBarIcon },
       { label: 'Story Likes', path: '/story-likes', icon: HandThumbUpIcon },
+      { label: 'Story Reads', path: '/story-reads', icon: EyeIcon },
       { label: 'Growth & Activity', path: '/activity', icon: ChartBarIcon },
     ]
   },
