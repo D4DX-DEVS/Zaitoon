@@ -1,4 +1,6 @@
 const AnalyticsEvent = require("../models/analyticsEvent");
+const User = require("../models/user");
+const { effectiveStreak } = require("./growthActivityController");
 
 /**
  * User-facing analytics endpoints.
@@ -79,8 +81,11 @@ const getOverview = async (req, res) => {
       }
     }
 
-    // Current streak (consecutive days with at least one event)
-    const streak = await calculateStreak(uid);
+    // Current streak: the same reading streak the Settings screen shows
+    const user = await User.findOne({ firebaseUid: uid })
+      .select("growthActivity.readingStreak")
+      .lean();
+    const streak = effectiveStreak(user?.growthActivity?.readingStreak);
 
     res.json({
       success: true,
@@ -359,66 +364,6 @@ function _getEventTitle(eventType) {
     app_close: "Ended session",
   };
   return titles[eventType] || eventType.replace(/_/g, " ");
-}
-
-async function calculateStreak(firebaseUid) {
-  try {
-    // Get distinct days with activity (last 365 days)
-    const yearAgo = new Date();
-    yearAgo.setFullYear(yearAgo.getFullYear() - 1);
-
-    const days = await AnalyticsEvent.aggregate([
-      {
-        $match: {
-          firebaseUid,
-          createdAt: { $gte: yearAgo },
-          eventType: { $nin: ["screen_view", "search_query"] },
-        },
-      },
-      {
-        $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
-        },
-      },
-      { $sort: { _id: -1 } },
-    ]);
-
-    if (days.length === 0) return 0;
-
-    const activeDates = days.map((d) => d._id);
-    const today = new Date().toISOString().split("T")[0];
-
-    // Check if today or yesterday is active (streak must be current)
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = yesterday.toISOString().split("T")[0];
-
-    if (!activeDates.includes(today) && !activeDates.includes(yesterdayStr)) {
-      return 0;
-    }
-
-    let streak = 0;
-    const cursor = new Date();
-    // If today has no activity, start from yesterday
-    if (!activeDates.includes(today)) {
-      cursor.setDate(cursor.getDate() - 1);
-    }
-
-    while (true) {
-      const dateStr = cursor.toISOString().split("T")[0];
-      if (activeDates.includes(dateStr)) {
-        streak++;
-        cursor.setDate(cursor.getDate() - 1);
-      } else {
-        break;
-      }
-    }
-
-    return streak;
-  } catch (error) {
-    console.error("[UserAnalytics] Streak calculation error:", error);
-    return 0;
-  }
 }
 
 module.exports = {
