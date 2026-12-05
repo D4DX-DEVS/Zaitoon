@@ -61,6 +61,7 @@ const { startScheduledContentPublisher } = require("./jobs/scheduledContentPubli
 const { startHighlightExpiryJob } = require("./jobs/highlightExpiryJob");
 const scheduleRoutes = require("./routes/schedule");
 const appConfigRoutes = require("./routes/appConfig");
+const appLinksRoutes = require("./routes/appLinks");
 const { startDailyAnalyticsAggregator } = require("./jobs/dailyAnalyticsAggregator");
 const { startAnalyticsCleanup } = require("./jobs/analyticsCleanup");
 
@@ -140,6 +141,8 @@ app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api/memberships", membershipRoutes);
 app.use("/api/schedule", scheduleRoutes);
 app.use("/api/app-config", appConfigRoutes);
+// Kids app deep links (/.well-known files and link fallback pages)
+app.use("/", appLinksRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
