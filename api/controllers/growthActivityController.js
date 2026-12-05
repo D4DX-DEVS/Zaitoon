@@ -11,6 +11,26 @@ function getTodayString() {
   return toDateString(new Date());
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Current streak after decay: every full UTC day missed since lastActiveDate
+ * costs one point, never going below 0. Not having read yet today costs nothing.
+ * @param {{ current?: number, lastActiveDate?: Date|string|null }} readingStreak
+ * @param {Date} [now]
+ * @returns {number}
+ */
+function effectiveStreak(readingStreak, now = new Date()) {
+  const current = readingStreak?.current ?? 0;
+  const last = readingStreak?.lastActiveDate;
+  if (!last) return current;
+  const daysSince = Math.round(
+    (Date.parse(toDateString(now)) - Date.parse(toDateString(last))) / DAY_MS
+  );
+  const missedDays = Math.max(0, daysSince - 1);
+  return Math.max(0, current - missedDays);
+}
+
 function ensureGrowthActivity(user) {
   if (!user.growthActivity) {
     user.growthActivity = {
@@ -50,18 +70,13 @@ async function updateStreakForUserId(userId) {
     return formatUserGrowthResponse(user, []);
   }
 
-  const yesterday = new Date();
-  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
-  const yesterdayStr = toDateString(yesterday);
-
-  if (lastStr === yesterdayStr) {
-    current = (current || 0) + 1;
-  } else {
-    if ((current || 0) > 0) {
-      user.growthActivity.hadStreakBeforeReset = true;
-    }
-    current = 1;
+  // A break costs one point per missed day instead of resetting; today's read adds one.
+  const decayed = effectiveStreak(user.growthActivity.readingStreak);
+  if ((current || 0) > 0 && decayed === 0) {
+    // Streak fully lost — enables the Comeback Kid achievement.
+    user.growthActivity.hadStreakBeforeReset = true;
   }
+  current = decayed + 1;
   if (current > (longest || 0)) longest = current;
 
   user.growthActivity.readingStreak.current = current;
@@ -178,8 +193,7 @@ async function getStats(req, res) {
     let activeStreakUsers = 0;
     for (const u of users) {
       const g = u.growthActivity || {};
-      const streak = g.readingStreak || {};
-      const current = streak.current ?? 0;
+      const current = effectiveStreak(g.readingStreak);
       totalCurrentStreaks += current;
       if (current > 0) activeStreakUsers += 1;
       totalBooksRead += g.booksRead ?? 0;
@@ -243,7 +257,7 @@ async function getUsers(req, res) {
         class: u.class,
         createdAt: u.createdAt,
         readingStreak: {
-          current: streak.current ?? 0,
+          current: effectiveStreak(streak),
           longest: streak.longest ?? 0,
           lastActiveDate: streak.lastActiveDate ?? null,
         },
@@ -365,6 +379,7 @@ async function deleteGrowthActivity(req, res) {
 module.exports = {
   updateStreak,
   updateStreakForUserId,
+  effectiveStreak,
   completeBook,
   getStats,
   getUsers,

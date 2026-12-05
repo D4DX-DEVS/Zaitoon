@@ -7,6 +7,7 @@ const {
   getUsers,
   formatUserGrowthResponse,
   deleteGrowthActivity,
+  effectiveStreak,
 } = require("../controllers/growthActivityController");
 const { authenticateAdmin, authenticateFirebaseToken } = require("../middleware/auth");
 const User = require("../models/user");
@@ -37,7 +38,7 @@ router.get("/users", async (req, res, next) => {
           userId: user.firebaseUid || user._id,
           email: user.email,
           displayName: user.name,
-          readingStreak: streak.current ?? 0,
+          readingStreak: effectiveStreak(streak),
           booksRead: g.booksRead ?? 0,
           achievements: Array.isArray(achievements) ? achievements.length : 0,
           lastActive: streak.lastActiveDate ?? null,
@@ -115,7 +116,7 @@ router.get("/me", async (req, res) => {
         userId: user.firebaseUid || user._id,
         email: user.email,
         displayName: user.name,
-        readingStreak: streak.current ?? 0,
+        readingStreak: effectiveStreak(streak),
         booksRead: g.booksRead ?? 0,
         achievements: Array.isArray(achievements) ? achievements.length : 0,
         lastActive: streak.lastActiveDate ?? null,
