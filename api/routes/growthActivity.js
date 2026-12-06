@@ -8,6 +8,7 @@ const {
   formatUserGrowthResponse,
   deleteGrowthActivity,
   effectiveStreak,
+  getStreakLeaderboard,
 } = require("../controllers/growthActivityController");
 const { authenticateAdmin, authenticateFirebaseToken } = require("../middleware/auth");
 const User = require("../models/user");
@@ -143,6 +144,9 @@ router.post("/complete-book", authenticateFirebaseToken, async (req, res, next) 
 });
 
 // —— Admin endpoints ——
+// GET /api/activity/streak-leaderboard — Users ranked by reading streak (admin only)
+router.get("/streak-leaderboard", authenticateAdmin, getStreakLeaderboard);
+
 // DELETE /api/activity/:firebaseUid — Delete user's growth activity (admin only)
 router.delete("/:firebaseUid", authenticateAdmin, deleteGrowthActivity);
 

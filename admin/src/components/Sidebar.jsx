@@ -29,7 +29,8 @@ import {
   ChatBubbleBottomCenterTextIcon,
   SpeakerWaveIcon,
   HandThumbUpIcon,
-  EyeIcon
+  EyeIcon,
+  FireIcon
 } from '@heroicons/react/24/outline'
 import logo from '../assets/logo.png'
 import dxLogo from '../assets/dxLogoWhite.png'
@@ -98,6 +99,7 @@ const menuGroups = [
       { label: 'Story Likes', path: '/story-likes', icon: HandThumbUpIcon },
       { label: 'Story Reads', path: '/story-reads', icon: EyeIcon },
       { label: 'Growth & Activity', path: '/activity', icon: ChartBarIcon },
+      { label: 'Streak Leaderboard', path: '/streak-leaderboard', icon: FireIcon },
     ]
   },
   {

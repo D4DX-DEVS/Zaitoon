@@ -1,6 +1,7 @@
 const QuizAttempt = require("../models/quizAttempt");
 const StoryPuzzleAttempt = require("../models/storyPuzzleAttempt");
 const PuzzleAttempt = require("../models/puzzleAttempt");
+const { rankReadingStreaks } = require("./growthActivityController");
 
 /**
  * GET /api/leaderboard
@@ -220,4 +221,37 @@ async function getGlobalLeaderboard(req, res) {
   }
 }
 
-module.exports = { getGlobalLeaderboard };
+/**
+ * GET /api/leaderboard/streaks
+ * Reading streak leaderboard for the app: users with an active streak, ranked
+ * by current streak (missed days already taken off).
+ *
+ * Query params:
+ *   limit – number of entries (default: 50, max: 100)
+ */
+async function getStreakLeaderboard(req, res) {
+  try {
+    const limitNum = Math.min(100, Math.max(1, parseInt(req.query.limit) || 50));
+    const ranked = await rankReadingStreaks();
+    const leaderboard = ranked.slice(0, limitNum).map((e) => ({
+      rank: e.rank,
+      firebaseUid: e.firebaseUid,
+      name: e.name,
+      userClass: e.userClass,
+      currentStreak: e.currentStreak,
+      longestStreak: e.longestStreak,
+    }));
+    return res.json({
+      success: true,
+      data: { leaderboard, total: ranked.length },
+    });
+  } catch (error) {
+    console.error("[Leaderboard] getStreakLeaderboard error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error while fetching streak leaderboard",
+    });
+  }
+}
+
+module.exports = { getGlobalLeaderboard, getStreakLeaderboard };

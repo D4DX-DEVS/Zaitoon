@@ -31,6 +31,7 @@ import DailyQuotes from './pages/dailyQuotes'
 import AudioStories from './pages/audioStories'
 import StoryLikes from './pages/storyLikes'
 import StoryReads from './pages/storyReads'
+import StreakLeaderboard from './pages/streakLeaderboard'
 import Subscriptions from './pages/subscriptions'
 import Membership from './pages/membership'
 import Settings from './pages/settings'
@@ -249,6 +250,10 @@ function App() {
         <Route
           path="/story-reads"
           element={isAuthenticated ? <StoryReads /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/streak-leaderboard"
+          element={isAuthenticated ? <StreakLeaderboard /> : <Navigate to="/login" replace />}
         />
         <Route 
           path="/analytics" 

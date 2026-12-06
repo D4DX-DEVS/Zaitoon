@@ -296,6 +296,59 @@ async function getUsers(req, res) {
   }
 }
 
+/**
+ * Users with a reading streak above 0, ranked by current streak after decay
+ * (stored values go stale once a user stops reading). Ties: best streak,
+ * then name. Ranks run 1, 2, 3… in that order.
+ * @returns {Promise<Array<{ rank, firebaseUid, name, email, userClass, currentStreak, longestStreak, lastActiveDate }>>}
+ */
+async function rankReadingStreaks() {
+  const users = await User.find({ "growthActivity.readingStreak.current": { $gt: 0 } })
+    .select("name email class firebaseUid growthActivity.readingStreak")
+    .lean();
+
+  const ranked = [];
+  for (const u of users) {
+    const streak = u.growthActivity?.readingStreak || {};
+    const currentStreak = effectiveStreak(streak);
+    if (currentStreak <= 0) continue;
+    ranked.push({
+      firebaseUid: u.firebaseUid || null,
+      name: u.name || "Unknown",
+      email: u.email || "",
+      userClass: u.class || "",
+      currentStreak,
+      longestStreak: streak.longest ?? 0,
+      lastActiveDate: streak.lastActiveDate ?? null,
+    });
+  }
+
+  ranked.sort((a, b) =>
+    b.currentStreak - a.currentStreak ||
+    b.longestStreak - a.longestStreak ||
+    a.name.localeCompare(b.name)
+  );
+  ranked.forEach((entry, i) => { entry.rank = i + 1; });
+  return ranked;
+}
+
+/**
+ * GET /api/activity/streak-leaderboard (admin)
+ * Every user with an active reading streak, ranked, with email and last read date.
+ */
+async function getStreakLeaderboard(req, res) {
+  try {
+    const leaderboard = await rankReadingStreaks();
+    return res.status(200).json({
+      success: true,
+      data: { leaderboard, total: leaderboard.length },
+    });
+  } catch (error) {
+    console.error("[growthActivityController.getStreakLeaderboard]", error);
+    return res.status(500).json({ success: false, message: "Failed to get streak leaderboard." });
+  }
+}
+
 function normalizeAchievementsForResponse(achievements) {
   if (!Array.isArray(achievements)) return [];
   return achievements.map((e) =>
@@ -385,4 +438,6 @@ module.exports = {
   getUsers,
   formatUserGrowthResponse,
   deleteGrowthActivity,
+  rankReadingStreaks,
+  getStreakLeaderboard,
 };
