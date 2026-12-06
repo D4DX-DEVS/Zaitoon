@@ -29,6 +29,7 @@ import HomeBanner from './pages/homeBanner'
 import Notices from './pages/notices'
 import DailyQuotes from './pages/dailyQuotes'
 import AudioStories from './pages/audioStories'
+import BrightBoxVideos from './pages/brightBoxVideos'
 import StoryLikes from './pages/storyLikes'
 import StoryReads from './pages/storyReads'
 import StreakLeaderboard from './pages/streakLeaderboard'
@@ -242,6 +243,10 @@ function App() {
         <Route
           path="/audio-stories"
           element={isAuthenticated ? <AudioStories /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/bright-box-videos"
+          element={isAuthenticated ? <BrightBoxVideos /> : <Navigate to="/login" replace />}
         />
         <Route
           path="/story-likes"

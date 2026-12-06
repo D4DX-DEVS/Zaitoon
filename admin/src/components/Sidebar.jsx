@@ -28,6 +28,7 @@ import {
   IdentificationIcon,
   ChatBubbleBottomCenterTextIcon,
   SpeakerWaveIcon,
+  FilmIcon,
   HandThumbUpIcon,
   EyeIcon,
   FireIcon
@@ -51,6 +52,7 @@ const menuGroups = [
       { label: 'Audio Stories', path: '/audio-stories', icon: SpeakerWaveIcon },
       { label: 'Videos', path: '/videos', icon: VideoCameraIcon },
       { label: 'Bright Box', path: '/bright-box', icon: SparklesIcon },
+      { label: 'Bright Box Videos', path: '/bright-box-videos', icon: FilmIcon },
     ]
   },
   {
