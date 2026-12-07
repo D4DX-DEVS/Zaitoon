@@ -5,6 +5,7 @@ import SuccessModal from '../components/SuccessModal'
 import CustomDropdown from '../components/CustomDropdown'
 import SchedulePicker from '../components/SchedulePicker'
 import HighlightDurationPicker from '../components/HighlightDurationPicker'
+import ThumbnailField from '../components/ThumbnailField'
 import { 
   FiPlus, 
   FiX,
@@ -88,6 +89,8 @@ function Stories() {
   // File upload states
   const [uploadingFiles, setUploadingFiles] = useState({})
   const [fileInputs, setFileInputs] = useState({})
+  // Portrait thumbnail picked in the story form (a File, or null)
+  const [thumbnailFile, setThumbnailFile] = useState(null)
 
   // Schedule state
   const [scheduleEnabled, setScheduleEnabled] = useState(false)
@@ -263,7 +266,21 @@ function Stories() {
           if (!upData.success) throw new Error('Failed to upload cover image')
           coverImageUrl = upData.url
         }
+        let thumbnailUrl = ''
+        if (thumbnailFile) {
+          const fd = new FormData()
+          fd.append('file', thumbnailFile)
+          const upRes = await fetch(`${API_BASE}/admin/upload-file`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${localStorage.getItem('adminToken')}` },
+            body: fd
+          })
+          const upData = await upRes.json()
+          if (!upData.success) throw new Error('Failed to upload thumbnail')
+          thumbnailUrl = upData.url
+        }
         const payload = { ...storyForm, coverImage: coverImageUrl }
+        if (thumbnailUrl) payload.thumbnail = thumbnailUrl
         const schedRes = await fetch(`${API_BASE}/schedule`, {
           method: 'POST',
           headers: {
@@ -302,6 +319,9 @@ function Stories() {
       // Handle cover image upload
       if (fileInputs.coverImage && fileInputs.coverImage.files[0]) {
         formData.append('coverImage', fileInputs.coverImage.files[0])
+      }
+      if (thumbnailFile) {
+        formData.append('thumbnail', thumbnailFile)
       }
       
       const response = await fetch(`${API_BASE}/stories`, {
@@ -348,6 +368,9 @@ function Stories() {
       // Handle cover image upload
       if (fileInputs.coverImage && fileInputs.coverImage.files[0]) {
         formData.append('coverImage', fileInputs.coverImage.files[0])
+      }
+      if (thumbnailFile) {
+        formData.append('thumbnail', thumbnailFile)
       }
       
       const response = await fetch(`${API_BASE}/stories/${editingStory._id}`, {
@@ -513,6 +536,7 @@ function Stories() {
     setEditingStory(null)
     setShowStoryForm(false)
     setFileInputs(prev => ({ ...prev, coverImage: null }))
+    setThumbnailFile(null)
     setScheduleEnabled(false)
     setScheduledAt('')
   }
@@ -709,6 +733,7 @@ function Stories() {
       urTiitle: story.urTiitle || '',
       urDescription: story.urDescription || ''
     })
+    setThumbnailFile(null)
     setExpandedCard(null) // Close the expanded card
     setSelectedStory(null)
     setShowStoryForm(true)
@@ -1078,9 +1103,9 @@ function Stories() {
                       </div>
                       {/* Cover Image with Overlay Titles */}
                       <div className="relative w-full h-full overflow-hidden">
-                        {story.coverImage ? (
+                        {story.thumbnail || story.coverImage ? (
                         <img
-                          src={story.coverImage}
+                          src={story.thumbnail || story.coverImage}
                           alt={story.title}
                             className="w-full h-full object-cover transition duration-300"
                           />
@@ -1648,6 +1673,13 @@ function Stories() {
                     className="w-full px-4 py-3 bg-gray-800/50 border border-gray-600 rounded-2xl text-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition duration-200 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-purple-500 file:text-white hover:file:bg-purple-600"
                   />
                 </div>
+
+                {/* Thumbnail */}
+                <ThumbnailField
+                  file={thumbnailFile}
+                  currentUrl={editingStory?.thumbnail}
+                  onChange={setThumbnailFile}
+                />
 
                 {/* Malayalam Title */}
                 <div>

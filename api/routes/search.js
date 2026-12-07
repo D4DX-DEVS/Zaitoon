@@ -43,7 +43,7 @@ router.get("/", async (req, res) => {
             { Tag: { $regex: regex } },
           ],
         },
-        { title: 1, mlTitle: 1, coverImage: 1, Tag: 1, priority: 1, _id: 1 }
+        { title: 1, mlTitle: 1, coverImage: 1, thumbnail: 1, Tag: 1, priority: 1, _id: 1 }
       )
         .sort({ priority: 1, createdAt: -1 })
         .limit(limit),
@@ -58,7 +58,7 @@ router.get("/", async (req, res) => {
             { tag: { $regex: regex } },
           ],
         },
-        { title: 1, mlTitle: 1, coverImage: 1, tag: 1, readTime: 1, _id: 1 }
+        { title: 1, mlTitle: 1, coverImage: 1, thumbnail: 1, tag: 1, readTime: 1, _id: 1 }
       )
         .sort({ priority: 1, createdAt: -1 })
         .limit(limit),
@@ -87,6 +87,7 @@ router.get("/", async (req, res) => {
           title: s.title,
           mlTitle: s.mlTitle,
           coverImage: s.coverImage,
+          thumbnail: s.thumbnail,
           tag: s.Tag,
         })),
         singleStories: singleStories.map((s) => ({
@@ -95,6 +96,7 @@ router.get("/", async (req, res) => {
           title: s.title,
           mlTitle: s.mlTitle,
           coverImage: s.coverImage,
+          thumbnail: s.thumbnail,
           tag: s.tag,
           readTime: s.readTime,
         })),

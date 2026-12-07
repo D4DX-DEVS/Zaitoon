@@ -13,6 +13,11 @@ const singleStorySchema = new mongoose.Schema(
       type: String,
       required: true
     },
+    // Optional portrait (about 5:7) image for the app's story tiles; the app
+    // falls back to the landscape coverImage when it is empty.
+    thumbnail: {
+      type: String
+    },
     readTime: {
       type: String
     },

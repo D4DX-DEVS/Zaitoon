@@ -6,6 +6,7 @@ import StatusModal from '../components/SuccessModal'
 import SchedulePicker from '../components/SchedulePicker'
 import CustomDropdown from '../components/CustomDropdown'
 import HighlightDurationPicker from '../components/HighlightDurationPicker'
+import ThumbnailField from '../components/ThumbnailField'
 import { FiPlus, FiEdit3, FiTrash2, FiX } from 'react-icons/fi'
 import { HiClock, HiCalendar } from 'react-icons/hi'
 import logo from '../assets/logo.png'
@@ -76,6 +77,7 @@ function SingleStoryManagement() {
   })
   const [files, setFiles] = useState({
     coverImage: null,
+    thumbnail: null,
     enStoryFile: null,
     mlStoryFile: null,
     mlBanner: null,
@@ -446,6 +448,7 @@ function SingleStoryManagement() {
     })
     setFiles({
       coverImage: null,
+      thumbnail: null,
       enStoryFile: null,
       mlStoryFile: null,
       mlBanner: null,
@@ -471,6 +474,7 @@ function SingleStoryManagement() {
     })
     setFiles({
       coverImage: null,
+      thumbnail: null,
       enStoryFile: null,
       mlStoryFile: null,
       mlBanner: null,
@@ -827,6 +831,12 @@ function SingleStoryManagement() {
                   />
                 </div>
 
+                <ThumbnailField
+                  file={files.thumbnail}
+                  currentUrl={editingStory?.thumbnail ? resolveImageUrl(editingStory.thumbnail) : ''}
+                  onChange={(file) => setFiles(prev => ({ ...prev, thumbnail: file }))}
+                />
+
                 <div>
                   <label className="block text-white text-sm font-semibold mb-3" style={{ fontFamily: 'Archivo Black' }}>EN Story File *</label>
                   {editingStory && editingStory.enStoryFile && (
@@ -1037,7 +1047,7 @@ function SingleStoryManagement() {
                     <div className="relative w-full h-full overflow-hidden">
                       {story.coverImage ? (
                     <img
-                      src={resolveImageUrl(story.coverImage)}
+                      src={resolveImageUrl(story.thumbnail || story.coverImage)}
                       alt={story.title}
                           className="w-full h-full object-cover transition duration-300"
                           onError={(e) => {
