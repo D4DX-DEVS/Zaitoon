@@ -33,7 +33,7 @@ function generateObjectKey(originalName) {
 	return [safePrefix, `${timestamp}-${randomPart}${ext}`].filter(Boolean).join('/');
 }
 
-const storage = multerS3({
+const s3Storage = multerS3({
 	s3,
 	bucket: DO_SPACES_BUCKET,
 	acl: 'public-read',
@@ -47,6 +47,27 @@ const storage = multerS3({
 		}
 	}
 });
+
+// Public URL of an uploaded object, the same for every file size: multer-s3
+// passes on the upload's Location, and DigitalOcean answers multipart
+// uploads (files over 5 MB) with "region.digitaloceanspaces.com/bucket/key",
+// with no https://, which apps and the admin panel can't load. Small files
+// already got this exact form.
+function publicUrl(key) {
+	return `https://${DO_SPACES_BUCKET}.${endpoint.host}/${key}`;
+}
+
+const storage = {
+	_handleFile(req, file, cb) {
+		s3Storage._handleFile(req, file, (err, info) => {
+			if (err) return cb(err);
+			cb(null, { ...info, location: publicUrl(info.key) });
+		});
+	},
+	_removeFile(req, file, cb) {
+		s3Storage._removeFile(req, file, cb);
+	}
+};
 
 const upload = multer({
 	storage
