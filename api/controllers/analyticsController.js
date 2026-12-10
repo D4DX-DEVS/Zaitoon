@@ -1,5 +1,6 @@
 const AnalyticsEvent = require("../models/analyticsEvent");
 const User = require("../models/user");
+const { recordStoryOpens } = require("../utils/storyReads");
 
 /**
  * POST /api/analytics/events
@@ -54,6 +55,7 @@ async function logEvent(req, res) {
       sessionId: sessionId || null,
       deviceInfo: deviceInfo || {},
     });
+    await recordStoryOpens(firebaseUid, [event]);
 
     return res.status(201).json({
       success: true,
@@ -144,6 +146,7 @@ async function logBatchEvents(req, res) {
     });
 
     const insertedCount = Array.isArray(result) ? result.length : 0;
+    if (insertedCount) await recordStoryOpens(firebaseUid, result);
 
     return res.status(201).json({
       success: true,

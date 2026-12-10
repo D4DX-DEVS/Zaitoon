@@ -4,10 +4,23 @@ const router = express.Router();
 const BrightBoxStory = require("../models/brightBoxStory");
 const BrightBox = require("../models/brightBox");
 const { authenticateAdmin } = require("../middleware/auth");
+const multer = require("multer");
 const { upload, deleteFile, getFileKeyFromUrl, s3 } = require("../utils/cdn");
+const { optimizeAndUploadImage } = require("../utils/imageOptimizer");
+
+// The cover image is kept in memory so it can be compressed before upload
+// (covers were stored as sent: often 3-7 MB GIFs, slow to load in the app).
+// The PDFs and banners still stream straight to storage.
+const memoryStorage = multer.memoryStorage();
+const storageFor = (file) =>
+  file.fieldname === "image" ? memoryStorage : upload.storage;
+const coverInMemory = {
+  _handleFile: (req, file, cb) => storageFor(file)._handleFile(req, file, cb),
+  _removeFile: (req, file, cb) => storageFor(file)._removeFile(req, file, cb),
+};
 
 // Multer middleware for file uploads
-const uploadFields = upload.fields([
+const uploadFields = multer({ storage: coverInMemory }).fields([
   { name: "image", maxCount: 1 },
   { name: "enFile", maxCount: 1 },
   { name: "mlFile", maxCount: 1 },
@@ -278,7 +291,11 @@ router.post("/", authenticateAdmin, uploadFields, async (req, res) => {
       highlight: highlight || "Disable",
       highlightExpiresAt: (highlight === "Enable" && highlightExpiresAt) ? new Date(highlightExpiresAt) : null,
       order: nextOrder,
-      image: imageFile ? imageFile.location : undefined,
+      // A GIF becomes a still WebP of its first frame (the app shows covers
+      // still anyway).
+      image: imageFile
+        ? await optimizeAndUploadImage(imageFile, { width: 1200, quality: 75 })
+        : undefined,
       enFile: enFile.location,
       mlFile: mlFile ? mlFile.location : undefined,
       urFile: urFile ? urFile.location : undefined,
@@ -410,7 +427,10 @@ router.put("/:id", authenticateAdmin, uploadFields, async (req, res) => {
     // Handle image file
     if (imageFile) {
       await deleteOldFile(brightBoxStory.image);
-      updateData.image = imageFile.location;
+      updateData.image = await optimizeAndUploadImage(imageFile, {
+        width: 1200,
+        quality: 75,
+      });
     }
 
     // Handle enFile

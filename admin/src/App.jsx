@@ -27,6 +27,12 @@ import Gallery from './pages/gallery'
 import Analytics from './pages/analytics'
 import HomeBanner from './pages/homeBanner'
 import Notices from './pages/notices'
+import DailyQuotes from './pages/dailyQuotes'
+import AudioStories from './pages/audioStories'
+import BrightBoxVideos from './pages/brightBoxVideos'
+import StoryLikes from './pages/storyLikes'
+import StoryReads from './pages/storyReads'
+import StreakLeaderboard from './pages/streakLeaderboard'
 import Subscriptions from './pages/subscriptions'
 import Membership from './pages/membership'
 import Settings from './pages/settings'
@@ -225,6 +231,34 @@ function App() {
             <Notices /> : 
             <Navigate to="/login" replace />
           } 
+        />
+        <Route 
+          path="/daily-quotes" 
+          element={
+            isAuthenticated ? 
+            <DailyQuotes /> : 
+            <Navigate to="/login" replace />
+          } 
+        />
+        <Route
+          path="/audio-stories"
+          element={isAuthenticated ? <AudioStories /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/bright-box-videos"
+          element={isAuthenticated ? <BrightBoxVideos /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/story-likes"
+          element={isAuthenticated ? <StoryLikes /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/story-reads"
+          element={isAuthenticated ? <StoryReads /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/streak-leaderboard"
+          element={isAuthenticated ? <StreakLeaderboard /> : <Navigate to="/login" replace />}
         />
         <Route 
           path="/analytics" 

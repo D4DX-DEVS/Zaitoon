@@ -270,7 +270,7 @@ curl -X POST http://localhost:5000/api/activity/update-streak \
 ```
 
 **Notes**:
-- Streak logic: If last active date was yesterday, increment streak. If it was today, no change. Otherwise, reset to 1.
+- Streak logic: If last active date was today, no change. Otherwise, the streak loses one point per missed day (never below 0), then today's read adds one.
 - Automatically checks and awards achievements after streak update.
 - `newlyUnlocked` array contains achievements unlocked in this request.
 
@@ -626,7 +626,9 @@ final bookResponse = await http.post(
 4. **Streak Logic**:
    - If last active was yesterday → increment streak
    - If last active was today → no change
-   - Otherwise → reset to 1
+   - Otherwise → lose one point per missed day (never below 0), then add one for today
+   - Read endpoints (`/me`, `/users`, `/stats`) report the streak with missed days already taken off
+   - Comeback Kid counts a streak as lost only once it has dropped to 0
 
 5. **Book Types**: Valid book types are:
    - `"story"` - Regular story

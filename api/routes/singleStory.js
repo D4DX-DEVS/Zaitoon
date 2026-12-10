@@ -8,10 +8,12 @@ const { sendContentNotification } = require("../services/notificationService");
 
 // Configure multer to accept required fields
 // coverImage: single image
+// thumbnail: optional portrait image for the app's story tiles
 // enStoryFile, mlStoryFile: single files (could be PDFs or other types)
 // music: single audio file (MP3 format)
 const uploadFields = upload.fields([
   { name: "coverImage", maxCount: 1 },
+  { name: "thumbnail", maxCount: 1 },
   { name: "enStoryFile", maxCount: 1 },
   { name: "mlStoryFile", maxCount: 1 },
   { name: "mlBanner", maxCount: 1 },
@@ -60,6 +62,7 @@ router.get("/", async (req, res) => {
         {
           $project: {
             coverImage: 1,
+            thumbnail: 1,
             title: 1,
             mlTitle: 1,
             tag: 1,
@@ -169,6 +172,7 @@ router.post("/", authenticateAdmin, uploadFields, async (req, res) => {
 
     // Files come from req.files
     const cover = req.files && req.files.coverImage && req.files.coverImage[0];
+    const thumbnailFile = req.files && req.files.thumbnail && req.files.thumbnail[0];
     const enFile = req.files && req.files.enStoryFile && req.files.enStoryFile[0];
     const mlFile = req.files && req.files.mlStoryFile && req.files.mlStoryFile[0];
     const mlBannerFile = req.files && req.files.mlBanner && req.files.mlBanner[0];
@@ -206,6 +210,7 @@ router.post("/", authenticateAdmin, uploadFields, async (req, res) => {
       title,
       mlTitle,
       coverImage: cover.location,
+      thumbnail: thumbnailFile ? thumbnailFile.location : undefined,
       readTime,
       enStoryFile: enFile.location,
       mlStoryFile: mlFile.location,
@@ -285,6 +290,15 @@ router.put("/:id", authenticateAdmin, uploadFields, async (req, res) => {
         if (oldKey) await deleteFile(oldKey);
       }
       updateData.coverImage = cover.location;
+    }
+
+    const thumbnailFile = req.files && req.files.thumbnail && req.files.thumbnail[0];
+    if (thumbnailFile) {
+      if (existing.thumbnail) {
+        const oldKey = getFileKeyFromUrl(existing.thumbnail);
+        if (oldKey) await deleteFile(oldKey);
+      }
+      updateData.thumbnail = thumbnailFile.location;
     }
 
     const enFile = req.files && req.files.enStoryFile && req.files.enStoryFile[0];
@@ -373,6 +387,7 @@ router.delete("/:id", authenticateAdmin, async (req, res) => {
       if (key) await deleteFile(key);
     };
     if (existing.coverImage) await maybeDelete(existing.coverImage);
+    if (existing.thumbnail) await maybeDelete(existing.thumbnail);
     if (existing.enStoryFile) await maybeDelete(existing.enStoryFile);
     if (existing.mlStoryFile) await maybeDelete(existing.mlStoryFile);
     if (existing.mlBanner) await maybeDelete(existing.mlBanner);

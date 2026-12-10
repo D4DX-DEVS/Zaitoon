@@ -53,11 +53,17 @@ const galleryRoutes = require("./routes/gallery");
 const leaderboardRoutes = require("./routes/leaderboard");
 const userAnalyticsRoutes = require("./routes/userAnalytics");
 const noticesRoutes = require("./routes/notices");
+const dailyQuoteRoutes = require("./routes/dailyQuotes");
+const audioStoryRoutes = require("./routes/audioStories");
+const brightBoxVideoRoutes = require("./routes/brightBoxVideos");
+const storyLikeRoutes = require("./routes/storyLikes");
+const storyReadRoutes = require("./routes/storyReads");
 const { startSupportPaymentReconciler } = require("./jobs/supportPaymentReconciler");
 const { startScheduledContentPublisher } = require("./jobs/scheduledContentPublisher");
 const { startHighlightExpiryJob } = require("./jobs/highlightExpiryJob");
 const scheduleRoutes = require("./routes/schedule");
 const appConfigRoutes = require("./routes/appConfig");
+const appLinksRoutes = require("./routes/appLinks");
 const { startDailyAnalyticsAggregator } = require("./jobs/dailyAnalyticsAggregator");
 const { startAnalyticsCleanup } = require("./jobs/analyticsCleanup");
 
@@ -127,6 +133,11 @@ app.use("/api/gallery", galleryRoutes);
 app.use("/api/leaderboard", leaderboardRoutes);
 app.use("/api/analytics/me", userAnalyticsRoutes);
 app.use("/api", noticesRoutes);
+app.use("/api", dailyQuoteRoutes);
+app.use("/api", audioStoryRoutes);
+app.use("/api", brightBoxVideoRoutes);
+app.use("/api", storyLikeRoutes);
+app.use("/api", storyReadRoutes);
 app.use("/api", seasonRoutes);
 app.use("/api", episodeRoutes);
 app.use("/api", supportRoutes);
@@ -134,6 +145,8 @@ app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api/memberships", membershipRoutes);
 app.use("/api/schedule", scheduleRoutes);
 app.use("/api/app-config", appConfigRoutes);
+// Kids app deep links (/.well-known files and link fallback pages)
+app.use("/", appLinksRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

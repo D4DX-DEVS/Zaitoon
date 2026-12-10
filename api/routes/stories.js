@@ -11,9 +11,10 @@ const router = express.Router();
 const memoryStorage = multer.memoryStorage();
 const upload = multer({ storage: memoryStorage });
 
-// Configure multer to accept coverImage file upload
+// Configure multer to accept coverImage and thumbnail file uploads
 const uploadFields = upload.fields([
-  { name: "coverImage", maxCount: 1 }
+  { name: "coverImage", maxCount: 1 },
+  { name: "thumbnail", maxCount: 1 }
 ]);
 
 // GET /api/stories - Get all stories (public)
@@ -81,6 +82,7 @@ router.get("/", async (req, res) => {
             title: 1,
             mlTitle: 1,
             coverImage: 1,
+            thumbnail: 1,
             priority: 1,
             createdAt: 1,
             _id: 1,
@@ -178,6 +180,10 @@ router.post("/", authenticateAdmin, uploadFields, async (req, res) => {
     const coverImage = coverImageFile
       ? await optimizeAndUploadImage(coverImageFile, { width: 1200, quality: 75 })
       : req.body.coverImage;
+    const thumbnailFile = req.files && req.files.thumbnail && req.files.thumbnail[0];
+    const thumbnail = thumbnailFile
+      ? await optimizeAndUploadImage(thumbnailFile, { width: 800, quality: 75 })
+      : req.body.thumbnail || undefined;
 
     // Validate required fields
     const requiredFields = ['title', 'description', 'Tag', 'mlTitle', 'mlDescription'];
@@ -218,6 +224,7 @@ router.post("/", authenticateAdmin, uploadFields, async (req, res) => {
       description,
       Tag,
       coverImage,
+      thumbnail,
       mlTitle,
       mlDescription,
       status,
@@ -347,6 +354,18 @@ router.put("/:id", authenticateAdmin, uploadFields, async (req, res) => {
       updateData.coverImage = await optimizeAndUploadImage(coverImageFile, { width: 1200, quality: 75 });
     }
 
+    // Handle thumbnail file upload; a blank body value leaves the current one
+    const thumbnailFile = req.files && req.files.thumbnail && req.files.thumbnail[0];
+    if (thumbnailFile) {
+      if (existing.thumbnail) {
+        const oldKey = getFileKeyFromUrl(existing.thumbnail);
+        if (oldKey) await deleteFile(oldKey);
+      }
+      updateData.thumbnail = await optimizeAndUploadImage(thumbnailFile, { width: 800, quality: 75 });
+    } else if (!updateData.thumbnail) {
+      delete updateData.thumbnail;
+    }
+
     // Validate status enum if provided
     if (updateData.status && !['Active', 'Inactive'].includes(updateData.status)) {
       return res.status(400).json({
@@ -422,6 +441,10 @@ router.delete("/:id", authenticateAdmin, async (req, res) => {
     // Delete CDN files if present
     if (existing.coverImage) {
       const key = getFileKeyFromUrl(existing.coverImage);
+      if (key) await deleteFile(key);
+    }
+    if (existing.thumbnail) {
+      const key = getFileKeyFromUrl(existing.thumbnail);
       if (key) await deleteFile(key);
     }
 

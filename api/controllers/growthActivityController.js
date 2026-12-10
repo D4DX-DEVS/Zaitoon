@@ -11,6 +11,26 @@ function getTodayString() {
   return toDateString(new Date());
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Current streak after decay: every full UTC day missed since lastActiveDate
+ * costs one point, never going below 0. Not having read yet today costs nothing.
+ * @param {{ current?: number, lastActiveDate?: Date|string|null }} readingStreak
+ * @param {Date} [now]
+ * @returns {number}
+ */
+function effectiveStreak(readingStreak, now = new Date()) {
+  const current = readingStreak?.current ?? 0;
+  const last = readingStreak?.lastActiveDate;
+  if (!last) return current;
+  const daysSince = Math.round(
+    (Date.parse(toDateString(now)) - Date.parse(toDateString(last))) / DAY_MS
+  );
+  const missedDays = Math.max(0, daysSince - 1);
+  return Math.max(0, current - missedDays);
+}
+
 function ensureGrowthActivity(user) {
   if (!user.growthActivity) {
     user.growthActivity = {
@@ -50,18 +70,13 @@ async function updateStreakForUserId(userId) {
     return formatUserGrowthResponse(user, []);
   }
 
-  const yesterday = new Date();
-  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
-  const yesterdayStr = toDateString(yesterday);
-
-  if (lastStr === yesterdayStr) {
-    current = (current || 0) + 1;
-  } else {
-    if ((current || 0) > 0) {
-      user.growthActivity.hadStreakBeforeReset = true;
-    }
-    current = 1;
+  // A break costs one point per missed day instead of resetting; today's read adds one.
+  const decayed = effectiveStreak(user.growthActivity.readingStreak);
+  if ((current || 0) > 0 && decayed === 0) {
+    // Streak fully lost — enables the Comeback Kid achievement.
+    user.growthActivity.hadStreakBeforeReset = true;
   }
+  current = decayed + 1;
   if (current > (longest || 0)) longest = current;
 
   user.growthActivity.readingStreak.current = current;
@@ -178,8 +193,7 @@ async function getStats(req, res) {
     let activeStreakUsers = 0;
     for (const u of users) {
       const g = u.growthActivity || {};
-      const streak = g.readingStreak || {};
-      const current = streak.current ?? 0;
+      const current = effectiveStreak(g.readingStreak);
       totalCurrentStreaks += current;
       if (current > 0) activeStreakUsers += 1;
       totalBooksRead += g.booksRead ?? 0;
@@ -243,7 +257,7 @@ async function getUsers(req, res) {
         class: u.class,
         createdAt: u.createdAt,
         readingStreak: {
-          current: streak.current ?? 0,
+          current: effectiveStreak(streak),
           longest: streak.longest ?? 0,
           lastActiveDate: streak.lastActiveDate ?? null,
         },
@@ -279,6 +293,59 @@ async function getUsers(req, res) {
       message: "Failed to get users.",
       error: error.message,
     });
+  }
+}
+
+/**
+ * Users with a reading streak above 0, ranked by current streak after decay
+ * (stored values go stale once a user stops reading). Ties: best streak,
+ * then name. Ranks run 1, 2, 3… in that order.
+ * @returns {Promise<Array<{ rank, firebaseUid, name, email, userClass, currentStreak, longestStreak, lastActiveDate }>>}
+ */
+async function rankReadingStreaks() {
+  const users = await User.find({ "growthActivity.readingStreak.current": { $gt: 0 } })
+    .select("name email class firebaseUid growthActivity.readingStreak")
+    .lean();
+
+  const ranked = [];
+  for (const u of users) {
+    const streak = u.growthActivity?.readingStreak || {};
+    const currentStreak = effectiveStreak(streak);
+    if (currentStreak <= 0) continue;
+    ranked.push({
+      firebaseUid: u.firebaseUid || null,
+      name: u.name || "Unknown",
+      email: u.email || "",
+      userClass: u.class || "",
+      currentStreak,
+      longestStreak: streak.longest ?? 0,
+      lastActiveDate: streak.lastActiveDate ?? null,
+    });
+  }
+
+  ranked.sort((a, b) =>
+    b.currentStreak - a.currentStreak ||
+    b.longestStreak - a.longestStreak ||
+    a.name.localeCompare(b.name)
+  );
+  ranked.forEach((entry, i) => { entry.rank = i + 1; });
+  return ranked;
+}
+
+/**
+ * GET /api/activity/streak-leaderboard (admin)
+ * Every user with an active reading streak, ranked, with email and last read date.
+ */
+async function getStreakLeaderboard(req, res) {
+  try {
+    const leaderboard = await rankReadingStreaks();
+    return res.status(200).json({
+      success: true,
+      data: { leaderboard, total: leaderboard.length },
+    });
+  } catch (error) {
+    console.error("[growthActivityController.getStreakLeaderboard]", error);
+    return res.status(500).json({ success: false, message: "Failed to get streak leaderboard." });
   }
 }
 
@@ -365,9 +432,12 @@ async function deleteGrowthActivity(req, res) {
 module.exports = {
   updateStreak,
   updateStreakForUserId,
+  effectiveStreak,
   completeBook,
   getStats,
   getUsers,
   formatUserGrowthResponse,
   deleteGrowthActivity,
+  rankReadingStreaks,
+  getStreakLeaderboard,
 };

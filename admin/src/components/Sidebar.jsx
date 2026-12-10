@@ -25,7 +25,13 @@ import {
   MegaphoneIcon,
   ClockIcon,
   PaintBrushIcon,
-  IdentificationIcon
+  IdentificationIcon,
+  ChatBubbleBottomCenterTextIcon,
+  SpeakerWaveIcon,
+  FilmIcon,
+  HandThumbUpIcon,
+  EyeIcon,
+  FireIcon
 } from '@heroicons/react/24/outline'
 import logo from '../assets/logo.png'
 import dxLogo from '../assets/dxLogoWhite.png'
@@ -43,8 +49,10 @@ const menuGroups = [
     items: [
       { label: 'Stories', path: '/stories', icon: BookOpenIcon },
       { label: 'Single Stories', path: '/single-stories', icon: DocumentTextIcon },
+      { label: 'Audio Stories', path: '/audio-stories', icon: SpeakerWaveIcon },
       { label: 'Videos', path: '/videos', icon: VideoCameraIcon },
       { label: 'Bright Box', path: '/bright-box', icon: SparklesIcon },
+      { label: 'Bright Box Videos', path: '/bright-box-videos', icon: FilmIcon },
     ]
   },
   {
@@ -53,6 +61,7 @@ const menuGroups = [
     items: [
       { label: 'Kids Submissions', path: '/kids-submissions', icon: UserGroupIcon },
       { label: 'Notices', path: '/notices', icon: MegaphoneIcon },
+      { label: 'Daily Quotes', path: '/daily-quotes', icon: ChatBubbleBottomCenterTextIcon },
       { label: 'Puzzles', path: '/puzzles', icon: PuzzlePieceIcon },
       { label: 'Story Puzzle', path: '/story-puzzle', icon: BookOpenIcon },
       { label: 'Coloring', path: '/coloring', icon: PaintBrushIcon },
@@ -89,7 +98,10 @@ const menuGroups = [
      
       { label: 'Scheduled Uploads', path: '/scheduled', icon: ClockIcon },
       { label: 'Analytics', path: '/analytics', icon: ChartBarIcon },
+      { label: 'Story Likes', path: '/story-likes', icon: HandThumbUpIcon },
+      { label: 'Story Reads', path: '/story-reads', icon: EyeIcon },
       { label: 'Growth & Activity', path: '/activity', icon: ChartBarIcon },
+      { label: 'Streak Leaderboard', path: '/streak-leaderboard', icon: FireIcon },
     ]
   },
   {

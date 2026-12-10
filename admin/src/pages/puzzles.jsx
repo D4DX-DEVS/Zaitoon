@@ -5,6 +5,7 @@ import SuccessModal from '../components/SuccessModal'
 import SchedulePicker from '../components/SchedulePicker'
 import gradient from '../assets/gradiantRight.png'
 import { SkeletonCards } from '../components/Skeleton'
+import { fileUrl } from '../utils/fileUrl'
 
 function Puzzles() {
   const [puzzles, setPuzzles] = useState([])
@@ -272,7 +273,7 @@ function Puzzles() {
       imageUrl: puzzle.imageUrl || '',
       imagefileFile: null
     })
-    setImagefilePreview(puzzle.imagefile || '')
+    setImagefilePreview(fileUrl(puzzle.imagefile) || '')
     setShowForm(true)
   }
 
@@ -385,7 +386,7 @@ function Puzzles() {
                   <div className="relative">
                     {puzzle.imageUrl || puzzle.imagefile ? (
                       <img 
-                        src={puzzle.imageUrl || puzzle.imagefile} 
+                        src={fileUrl(puzzle.imageUrl || puzzle.imagefile)} 
                         alt={puzzle.translations?.en?.title || 'Puzzle'} 
                         className="w-full h-52 object-cover"
                         onError={(e) => {
